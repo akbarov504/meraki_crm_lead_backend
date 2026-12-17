@@ -223,6 +223,59 @@ def send_to_crm(payload):
 
     return result
 
+def create_google_ads_payload(row, phone, unique_id):
+    if not Config.GOOGLE_ADS_SOURCE_ID:
+        raise ValueError("GOOGLE_ADS_SOURCE_ID is not configured")
+
+    skip = {"Phone", "referer", "formid", "Form name", "sent", "requestid", "status"}
+    answers = [
+        f"{key.replace('_', ' ')}: {value}"
+        for key, value in row.items()
+        if value and key not in skip and not key.startswith("_marker")
+    ]
+
+    message = "Google Ads reklamasidan yangi murojaat."
+    if answers:
+        message += "\n\nForma javoblari:\n" + "\n".join(answers)
+
+    return {
+        "MusteriAdiSoyadi": "Google Ads mijoz",
+        "PersonelID": 0,
+        "Email": "",
+        "Telefon": phone,
+        "IletisimAdresi": "",
+        "IletisimUlkeID": 0,
+        "IletisimSehir": "",
+        "IletisimIlce": "",
+        "IletisimSemt": "",
+        "MesajNotu": message,
+        "Tarih": row.get("sent") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+        "MailIstiyorMu": False,
+        "MusteriKaynagiID": int(Config.GOOGLE_ADS_SOURCE_ID),
+        "InfoUrl": row.get("referer", ""),
+        "WebSitesi": row.get("referer", ""),
+        "MusteriID": 0,
+        "MusteriIletisimID": 0,
+        "BulunanMusteriID": 0,
+        "NetIp": "",
+        "InfoFormGelisYeri": "Google Ads",
+        "InfoFormGelisYeri2": row.get("Form name", ""),
+        "DigerYazilimNo": unique_id,
+        "UtmCode": "",
+        "KarakterAlan1": row.get("formid", ""),
+        "KarakterAlan2": row.get("requestid", ""),
+        "KarakterAlan3": "",
+        "KarakterAlan4": "",
+        "KarakterAlan5": "",
+        "InfoFormTalepID": 1,
+        "EmailOnay": True,
+        "SmsOnay": False,
+        "TelOnay": False,
+        "InfoFormGelisYeri3": "",
+        "InfoFormGelisYeri4": "",
+        "InfoFormGelisYeri5": ""
+    }
+
 def create_instagram_dm_payload(
     username,
     phone,

@@ -8,11 +8,13 @@ from meta_service import get_lead_details
 from crm_service import (create_crm_payload, create_instagram_dm_payload, send_to_crm)
 from instagram_service import (extract_phone_number, get_instagram_username)
 from database import init_db, claim_lead, save_lead_status
+from sheets_service import start_sheet_poller
 
 app = Flask(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 init_db()
+start_sheet_poller()
 
 def verify_meta_signature(raw_body, signature):
     if not Config.META_APP_SECRET:
